@@ -812,6 +812,11 @@ const NO_INTENT_PREFETCH = {
   onPointerDown: undefined,
 } as const;
 
+// A row's slice of its group's tinted band. It reaches up over the gap to the row above, so the
+// band stays unbroken.
+const GROUP_BAND_SLICE =
+  "isolate before:pointer-events-none before:absolute before:inset-x-0 before:-top-px before:bottom-0 before:-z-10 before:bg-sidebar-foreground/5";
+
 export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowProps) {
   const gt = useGT();
   const messages = useMessages();
@@ -1805,6 +1810,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           // A dragged row sits at the depth the drop gives it.
           (props.dragInGroup ?? outline) && "ps-5",
           outline && "relative",
+          (props.dragInGroup ?? outline) && GROUP_BAND_SLICE,
+          // Mid-drag the last row may move, so the band keeps square ends until the drop.
+          outline && props.dragInGroup == null && props.lastInGroup && "before:rounded-b-md",
         )}
       >
         {outline && props.dragInGroup !== false ? (
@@ -2090,7 +2098,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       className={cn(
         "list-none py-0.5 [content-visibility:auto]",
         sortable?.isDragging && "relative z-20",
-        props.dragInGroup && "ps-5",
+        props.dragInGroup && ["relative ps-5", GROUP_BAND_SLICE],
       )}
       style={{ ...sortableRootProps.style, containIntrinsicSize: `auto ${cardHeight}` }}
     >

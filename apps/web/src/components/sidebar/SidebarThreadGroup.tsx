@@ -263,9 +263,12 @@ export function SidebarThreadGroup(props: {
     <li
       ref={setNodeRef}
       // The gap above is padding: the drag preview sums row heights and ignores margins.
+      // The group's band starts below that gap and continues under its member rows.
       className={cn(
-        "flex h-9 shrink-0 list-none items-center gap-1 pt-1",
-        dragging && "relative z-20 rounded-md bg-sidebar shadow-lg",
+        "relative isolate flex h-10 shrink-0 list-none items-center gap-1 pt-2 pe-1",
+        "before:pointer-events-none before:absolute before:inset-x-0 before:top-2 before:bottom-0 before:-z-10 before:bg-sidebar-foreground/5",
+        collapsed ? "before:rounded-md" : "before:rounded-t-md",
+        dragging && "z-20 rounded-md bg-sidebar shadow-lg",
       )}
       style={{
         transform: props.contextDrag ? undefined : CSS.Translate.toString(transform),
