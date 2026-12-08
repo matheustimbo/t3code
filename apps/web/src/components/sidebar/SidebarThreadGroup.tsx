@@ -36,6 +36,7 @@ import {
   UngroupIcon,
 } from "lucide-react";
 import { cn } from "~/lib/utils";
+import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 import {
   animateSidebarLayoutChanges,
   resolveSidebarFolderDot,
@@ -191,6 +192,9 @@ export function useSidebarOutlines(input: {
 
 export function SidebarThreadGroup(props: {
   outline: Outline;
+  /** A member's project. The heading shows its icon when every member shares the project. */
+  project: ProjectFaviconProject | null;
+  projectIconFallbacks?: ReadonlyArray<ProjectFaviconProject> | undefined;
   canEdit: boolean;
   canSettle: boolean;
   canPin: boolean;
@@ -213,6 +217,7 @@ export function SidebarThreadGroup(props: {
 }) {
   const gt = useGT();
   const { group, active, collapsed, members, id, section } = props.outline;
+  const sharedProject = props.outline.differences.project ? null : props.project;
   const settled = section === "settled";
   const snoozed = section === "snoozed";
   // Pinning promotes snoozed and settled threads, so those sections do not offer it.
@@ -297,7 +302,15 @@ export function SidebarThreadGroup(props: {
         <ChevronDownIcon
           className={cn("size-3 shrink-0 text-icon-muted", collapsed && "-rotate-90")}
         />
-        <ListTreeIcon className="size-4 shrink-0" />
+        {sharedProject ? (
+          <ProjectFavicon
+            project={sharedProject}
+            fallbackProjects={props.projectIconFallbacks ?? []}
+            className="size-4"
+          />
+        ) : (
+          <ListTreeIcon className="size-4 shrink-0" />
+        )}
         <span className="min-w-0 flex-1 truncate">{group.name}</span>
         {dot ? (
           <span
