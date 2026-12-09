@@ -682,6 +682,8 @@ type SidebarThreadRowProps = {
   showsModelName?: boolean | undefined;
   /** Outline rows: the last row ends the group's connector line. */
   lastInGroup?: boolean | undefined;
+  /** A drag targets this row's group, so its outline stays open below the last member. */
+  groupDragTarget?: boolean | undefined;
   /** The heading of this row's group is being dragged, and the row moves with it. */
   followsGroupDrag?: boolean | undefined;
   /** While this row is dragged: whether the drop puts it in a group. Null when it is not dragged. */
@@ -1184,7 +1186,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       !props.isActive &&
       "[&:not(:hover):not(:focus-within)_*:not(.live-activity-focus_*)]:text-secondary-label",
     props.isActive
-      ? "bg-sidebar-row-active text-sidebar-foreground dark:bg-thread-group/16 light:ring-1 light:ring-inset light:ring-sidebar-border/70"
+      ? cn(
+          "bg-sidebar-row-active text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70",
+          // A dragged row keeps its opaque drag surface.
+          !props.sortable?.isDragging && "dark:bg-thread-group/16",
+        )
       : isSelected || props.sweepAction !== null
         ? "bg-sidebar-row-selected text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70"
         : hasUnsentDraft
@@ -1815,6 +1821,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           outline &&
             props.dragInGroup == null &&
             props.lastInGroup &&
+            !props.groupDragTarget &&
             "before:rounded-b-md before:border-b",
         )}
       >

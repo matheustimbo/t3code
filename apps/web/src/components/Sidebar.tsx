@@ -3992,6 +3992,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           variant={rowVariant}
                           showsModelName={outline?.differences.model}
                           lastInGroup={outline?.members.at(-1) === thread}
+                          groupDragTarget={
+                            outline !== undefined &&
+                            !isContextDrag &&
+                            dragState?.targetGroup === outline.group.id
+                          }
                           followsGroupDrag={outline !== undefined && outline === draggedOutline}
                           dragInGroup={
                             dragState?.activeKey === threadKey && !isContextDrag
