@@ -288,6 +288,7 @@ import {
 import {
   outlineGroupId,
   outlineSection,
+  type SidebarGroupProject,
   SidebarThreadGroup,
   useSidebarOutlines,
 } from "./sidebar/SidebarThreadGroup";
@@ -4108,22 +4109,25 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         const outline = groupOutlines.get(item.key);
                         if (!outline) continue;
                         const pinTargets = groupPinTargets(outline);
-                        // The first member whose project is loaded names the group's icon.
-                        const groupProjectKey = outline.members
-                          .map((member) => `${member.environmentId}:${member.projectId}` as const)
-                          .find((key) => projectByKey.has(key));
+                        // One icon per logical project among the members, in member order.
+                        const groupProjects = new Map<string, SidebarGroupProject>();
+                        for (const member of outline.members) {
+                          const key = `${member.environmentId}:${member.projectId}` as const;
+                          const project = projectByKey.get(key);
+                          const logicalKey = logicalProjectKeys.get(key) ?? key;
+                          if (project && !groupProjects.has(logicalKey)) {
+                            groupProjects.set(logicalKey, {
+                              key: logicalKey,
+                              project,
+                              fallbacks: projectIconFallbacksByKey.get(key) ?? [],
+                            });
+                          }
+                        }
                         items.push(
                           <SidebarThreadGroup
                             key={outline.id}
                             outline={outline}
-                            project={
-                              groupProjectKey ? (projectByKey.get(groupProjectKey) ?? null) : null
-                            }
-                            projectIconFallbacks={
-                              groupProjectKey
-                                ? projectIconFallbacksByKey.get(groupProjectKey)
-                                : undefined
-                            }
+                            projects={[...groupProjects.values()]}
                             canEdit={canOperateThreads(outline.members)}
                             canSettle={canOperateThreads(outline.members, true)}
                             canPin={

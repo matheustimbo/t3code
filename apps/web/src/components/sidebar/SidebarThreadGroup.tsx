@@ -190,11 +190,19 @@ export function useSidebarOutlines(input: {
   };
 }
 
+export interface SidebarGroupProject {
+  /** The logical project, so one project on several machines shows once. */
+  readonly key: string;
+  readonly project: ProjectFaviconProject;
+  readonly fallbacks: ReadonlyArray<ProjectFaviconProject>;
+}
+
+const MAX_HEADING_PROJECT_ICONS = 3;
+
 export function SidebarThreadGroup(props: {
   outline: Outline;
-  /** A member's project. The heading shows its icon when every member shares the project. */
-  project: ProjectFaviconProject | null;
-  projectIconFallbacks?: ReadonlyArray<ProjectFaviconProject> | undefined;
+  /** The members' distinct projects. A collapsed heading shows their icons. */
+  projects: ReadonlyArray<SidebarGroupProject>;
   canEdit: boolean;
   canSettle: boolean;
   canPin: boolean;
@@ -217,7 +225,6 @@ export function SidebarThreadGroup(props: {
 }) {
   const gt = useGT();
   const { group, active, collapsed, members, id, section } = props.outline;
-  const sharedProject = props.outline.differences.project ? null : props.project;
   const settled = section === "settled";
   const snoozed = section === "snoozed";
   // Pinning promotes snoozed and settled threads, so those sections do not offer it.
@@ -263,11 +270,13 @@ export function SidebarThreadGroup(props: {
     <li
       ref={setNodeRef}
       // The gap above is padding: the drag preview sums row heights and ignores margins.
-      // The group's band starts below that gap and continues under its member rows.
+      // The group's outline starts below that gap and continues around its member rows.
       className={cn(
         "relative isolate flex h-10 shrink-0 list-none items-center gap-1 pt-2 pe-1",
-        "before:pointer-events-none before:absolute before:inset-x-0 before:top-2 before:bottom-0 before:-z-10 before:bg-sidebar-foreground/5",
-        collapsed ? "before:rounded-md" : "before:rounded-t-md",
+        "before:pointer-events-none before:absolute before:inset-x-0 before:top-2 before:bottom-0 before:-z-10 before:border-sidebar-foreground/9",
+        collapsed
+          ? "before:rounded-md before:border"
+          : "before:rounded-t-md before:border-x before:border-t",
         dragging && "z-20 rounded-md bg-sidebar shadow-lg",
       )}
       style={{
@@ -305,15 +314,25 @@ export function SidebarThreadGroup(props: {
         <ChevronDownIcon
           className={cn("size-3 shrink-0 text-icon-muted", collapsed && "-rotate-90")}
         />
-        {sharedProject ? (
-          <ProjectFavicon
-            project={sharedProject}
-            fallbackProjects={props.projectIconFallbacks ?? []}
-            className="size-4"
-          />
-        ) : (
-          <ListTreeIcon className="size-4 shrink-0" />
-        )}
+        <ListTreeIcon className="size-4 shrink-0" />
+        {/* Expanded, each member row shows its own project icon. */}
+        {collapsed && props.projects.length > 0 ? (
+          <span className="flex shrink-0 items-center gap-1">
+            {props.projects.slice(0, MAX_HEADING_PROJECT_ICONS).map((entry) => (
+              <ProjectFavicon
+                key={entry.key}
+                project={entry.project}
+                fallbackProjects={entry.fallbacks}
+                className="size-4"
+              />
+            ))}
+            {props.projects.length > MAX_HEADING_PROJECT_ICONS ? (
+              <span className="text-xs font-normal text-sidebar-muted-foreground">
+                +{props.projects.length - MAX_HEADING_PROJECT_ICONS}
+              </span>
+            ) : null}
+          </span>
+        ) : null}
         <span className="min-w-0 flex-1 truncate">{group.name}</span>
         {dot ? (
           <span

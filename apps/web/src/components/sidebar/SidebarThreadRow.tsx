@@ -812,10 +812,10 @@ const NO_INTENT_PREFETCH = {
   onPointerDown: undefined,
 } as const;
 
-// A row's slice of its group's tinted band. It reaches up over the gap to the row above, so the
-// band stays unbroken.
+// A row's slice of its group's outline. It reaches up over the gap to the row above, so the
+// outline stays unbroken.
 const GROUP_BAND_SLICE =
-  "isolate before:pointer-events-none before:absolute before:inset-x-0 before:-top-px before:bottom-0 before:-z-10 before:bg-sidebar-foreground/5";
+  "isolate before:pointer-events-none before:absolute before:inset-x-0 before:-top-px before:bottom-0 before:-z-10 before:border-x before:border-sidebar-foreground/9";
 
 export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowProps) {
   const gt = useGT();
@@ -1184,7 +1184,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       !props.isActive &&
       "[&:not(:hover):not(:focus-within)_*:not(.live-activity-focus_*)]:text-secondary-label",
     props.isActive
-      ? "bg-sidebar-row-active text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70"
+      ? "bg-sidebar-row-active text-sidebar-foreground dark:bg-thread-group/16 light:ring-1 light:ring-inset light:ring-sidebar-border/70"
       : isSelected || props.sweepAction !== null
         ? "bg-sidebar-row-selected text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70"
         : hasUnsentDraft
@@ -1811,8 +1811,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           (props.dragInGroup ?? outline) && "ps-5",
           outline && "relative",
           (props.dragInGroup ?? outline) && GROUP_BAND_SLICE,
-          // Mid-drag the last row may move, so the band keeps square ends until the drop.
-          outline && props.dragInGroup == null && props.lastInGroup && "before:rounded-b-md",
+          // Mid-drag the last row may move, so the outline stays open until the drop.
+          outline &&
+            props.dragInGroup == null &&
+            props.lastInGroup &&
+            "before:rounded-b-md before:border-b",
         )}
       >
         {outline && props.dragInGroup !== false ? (
@@ -1892,7 +1895,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 ) : null}
               </span>
             )}
-            {outline && shows("projectIcon") ? projectFavicon : null}
+            {outline ? projectFavicon : null}
             {draftIndicator}
             {title}
             {outline ? (
